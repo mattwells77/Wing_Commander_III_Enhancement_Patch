@@ -354,6 +354,70 @@ static void __declspec(naked) update_object_rotation(void) {
 }
 
 
+//_____________________________________________________________________________
+static void Update_Cap_Ship_Rotation(LONG i_obj_matrix[3][3], LONG* obj_struct) {
+
+    LONG p_axis = obj_struct[17];
+    LONG y_axis = obj_struct[18];
+    LONG r_axis = obj_struct[19];
+
+    float f_y_axis = Rotation_to_Radians(-y_axis);
+    float f_p_axis = Rotation_to_Radians(-p_axis);
+    float f_r_axis = Rotation_to_Radians(-r_axis);
+
+    float f_calc_matrix[3][3]{ 0.0f };
+    float f_ret_matrix[3][3]{ 0.0f };
+
+    float sinP = sin(f_p_axis);
+    float cosP = cos(f_p_axis);
+    float sinR = sin(f_r_axis);
+    float cosR = cos(f_r_axis);
+    float sinY = sin(f_y_axis);
+    float cosY = cos(f_y_axis);
+
+    f_calc_matrix[0][0] = cosR * cosY;
+    f_calc_matrix[0][1] = sinP * sinR * cosY - cosP * sinY;
+    f_calc_matrix[0][2] = sinP * sinY + cosP * sinR * cosY;
+    f_calc_matrix[1][0] = cosR * sinY;
+    f_calc_matrix[1][1] = cosP * cosY + sinP * sinR * sinY;
+    f_calc_matrix[1][2] = cosP * sinR * sinY - sinP * cosY;
+    f_calc_matrix[2][0] = -sinR;
+    f_calc_matrix[2][1] = sinP * cosR;
+    f_calc_matrix[2][2] = cosP * cosR;
+
+    float f_obj_matrix[3][3]{ 0.0f };
+
+    CopyMatrix3x3(f_obj_matrix, i_obj_matrix);
+    //add new rotation to return matrix (general object).
+    MultiplyMatrices3x3(f_calc_matrix, f_obj_matrix, f_ret_matrix);
+
+    //fix accumulating errors when adding new rotations to low res (integer)matrix.
+    OrthonormalizeMatrix3x3_PremerlaniBizard(f_ret_matrix);
+    //OrthonormalizeMatrix3x3_GramSchmidt(ret_matrix);
+
+    //update object matrix
+    CopyMatrix3x3(i_obj_matrix, f_ret_matrix);
+}
+
+
+//__________________________________________________________
+static void __declspec(naked) update_cap_ship_rotation(void) {
+
+    __asm {
+        pushad
+        mov ecx, dword ptr ds : [esi + 0x8]
+        add ecx, 0x34
+        push esi
+        push ecx
+        call Update_Cap_Ship_Rotation
+        add esp, 0x8
+        popad
+
+        ret
+    }
+}
+
+
 //____________________________________________________________________________________________________________________
 static void Update_Object_Turret_Rotation(LONG i_obj_matrix[3][3], LONG* p_yaw_axis_offset, LONG* p_pitch_axis_offset) {
 
@@ -636,4 +700,12 @@ void Modifications_ObjectRotation() {
     //bind destroyed ship spin to space frame time to regulate spin speed at different FPS.
     MemWrite8(0x46B204, 0xB8, 0xE8);
     FuncWrite32(0x46B205, 0x0A00, (DWORD)&regulate_destroyed_ship_spin);
+
+    //-----Cap-Ship-rotation-improvements-------------------------------
+    //update cap ship rotation matrix.
+    MemWrite8(0x459D98, 0x8D, 0xE8);
+    FuncWrite32(0x459D99, 0x4E8B4846, (DWORD)&update_cap_ship_rotation);
+    //jump over regular rotation update functions
+    MemWrite16(0x459D9D, 0x5008, 0x26EB);//JMP SHORT 00459DC5
+    //------------------------------------------------------------------
 }
