@@ -259,7 +259,7 @@ int16_t* p_wc3_space_y = nullptr;
 void(__thiscall* wc3_music_update_tune_space)(void*) = nullptr;
 void(__thiscall* wc3_music_update_tune_gui)(void*, LONG) = nullptr;
 
-DWORD* p_wc3_space_frame_time_ms_x4 = nullptr;
+DWORD* p_wc3_space_frame_time = nullptr;
 
 BOOL(*wc3_save_game)(DWORD save_num, const char* title) = nullptr;
 BOOL(*wc3_delete_file)(const char* file_path) = nullptr;
@@ -511,7 +511,7 @@ void WC3W_Setup() {
     wc3_music_update_tune_space = (void(__thiscall*)(void*))0x439520;
     wc3_music_update_tune_gui = (void(__thiscall*)(void*, LONG))0x439440;
 
-    p_wc3_space_frame_time_ms_x4 = (DWORD*)0x4AB280;
+    p_wc3_space_frame_time = (DWORD*)0x4AB280;
 
     wc3_save_game = (BOOL(*)(DWORD, const char*))0x408830;
     wc3_delete_file = (BOOL(*)(const char*))0x49AC80;

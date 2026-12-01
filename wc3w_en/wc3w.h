@@ -369,7 +369,7 @@ extern DWORD* p_wc3_current_cd_num;
 extern int16_t* p_wc3_space_x;
 extern int16_t* p_wc3_space_y;
 
-extern DWORD* p_wc3_space_frame_time_ms_x4;
+extern DWORD* p_wc3_space_frame_time;
 
 extern char* p_wc3_cmd_mission_name;
 
