@@ -498,11 +498,18 @@ static BOOL Convert_Xan_To_PCM_WAVE(TUNE_DATA* tune) {
 
 //_____________________________________________________________________
 bool LibVlc_Music::Load_Tune_Data(int tune_num, MUSIC_FILE* music_file) {
+
+    if (tune[tune_num]) {//Check if tune is already loaded.
+        if (tune_num == 29) {//Only reload if RecRoom(29) as that track changes depending on the CD.
+            Debug_Info_Music("LibVlc_Music::Load_Tune_Data: updating Rec Room tune");
+            delete tune[tune_num];
+        }
+        else
+            return true;
+    }
     Debug_Info_Music("LibVlc_Music: Load_Tune_Data tune_num: %d", tune_num);
     Debug_Info_Music("LibVlc_Music: Load_Tune_Data path: %s, pos1: %d, pos2: %d, size: %d", music_file->file.path, music_file->file.file_pos1, music_file->file.file_pos2, music_file->file.file_size);
     Debug_Info_Music("LibVlc_Music: Load_Tune_Data unk80: %X, flags1: %X, flags2: %X, flags3: %X", music_file->unk80, music_file->flags, music_file->DIGM_CDX_01_flag, music_file->DIGM_CDX_03_flag);
-    if (tune[tune_num])
-        delete tune[tune_num];
     tune[tune_num] = new TUNE_DATA(music_file->file.file_size);
     char* name_start = strrchr(music_file->file.path, '\\');
 

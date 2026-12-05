@@ -37,20 +37,16 @@ static DWORD Music_Player(MUSIC_CLASS* music_class) {
     //This function runs in a seperate thread.
 
     is_Music_Player_Initializing = true;
-    static bool deleting_music_player = false;
 
-    while (deleting_music_player)
-        Sleep(0);
-
-    if (p_Music_Player)
-        delete p_Music_Player;
-
-    p_Music_Player = new LibVlc_Music(music_class);
+    if (!p_Music_Player)
+        p_Music_Player = new LibVlc_Music(music_class);
+    else
+        p_Music_Player->Set_Music_Class(music_class);
 
     //set flags than wait for music data to load.
     music_class->header.flags |= 0x21;
     while (!(music_class->header.flags & 0xC0)) {
-        Sleep(64);
+        Sleep(100);
         Debug_Info_Music("Music_Player Init: Waiting...");
     }
     Debug_Info_Music("Music_Player Init: DONE");
@@ -58,7 +54,7 @@ static DWORD Music_Player(MUSIC_CLASS* music_class) {
 
     //periodically check for tune changes and update.
     while (!(music_class->header.flags & 0x80)) {
-        Sleep(64);
+        Sleep(100);
         p_Music_Player->Update_Tune();
     }
 
@@ -67,13 +63,6 @@ static DWORD Music_Player(MUSIC_CLASS* music_class) {
     }
 
     music_class->header.flags &= 0xFFFFFFFE;
-
-    if (p_Music_Player) {
-        deleting_music_player = true;
-        delete p_Music_Player;
-        p_Music_Player = nullptr;
-        deleting_music_player = false;
-    }
 
     Debug_Info_Music("Music_Player Thread Exit");
     return 0;
@@ -170,7 +159,6 @@ void Modifications_Music() {
     //replace original xanlib music playback thread function.
     MemWrite8(0x444E20, 0x83, 0xE9);
     FuncWrite32(0x444E21, 0x565364EC, (DWORD)&music_thread_play);
- 
 
     //initialization: store tune num in edi for "read_music_data" function.
     MemWrite8(0x444C09, 0x8D, 0xE8);
@@ -181,11 +169,4 @@ void Modifications_Music() {
     FuncReplace32(0x444C60, 0x03ED9C, (DWORD)&read_music_data);
     //initialization: jump over xanlib stuff.
     MemWrite16(0x444C64, 0xC085, 0x7FEB);//JMP SHORT 00444CE5
-
-
-    //music starting value 10, should probably be 10
-//    MemWrite32(0x4A3A8C, 0x0A, 10);
-    //music volume lowered for comms, original 4.
-    //adjusted for vlc for a similar effect to 4.
-//    MemWrite8(0x433782, 0x4, MUSIC_VOLUME_VLC_TALK_SUB);
 }

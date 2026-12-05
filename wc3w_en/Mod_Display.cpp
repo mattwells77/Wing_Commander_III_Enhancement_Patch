@@ -208,6 +208,11 @@ static bool Check_Window_GUI_Scaling_Limits(HWND hwnd, RECT* p_rc_win, bool set_
 
 //________________________
 static bool Display_Exit() {
+    
+    if (p_Music_Player)
+        delete p_Music_Player;
+    p_Music_Player = nullptr;
+
     if (pMovie_vlc)
         delete pMovie_vlc;
     pMovie_vlc = nullptr;

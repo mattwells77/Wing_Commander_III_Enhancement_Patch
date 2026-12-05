@@ -46,6 +46,11 @@ struct FILE_STRUCT {
 };
 
 
+//MUSIC_CLASS.header.flags:
+//B 0010 0001 0x21 ready to load music
+//B 0100 0000 0x40 loaded music
+//B 1000 0000 0x80 destroy music
+
 struct MUSIC_HEADER {
     /*0x00*/DWORD flags;
     /*0x04*/DWORD current_tune;

@@ -87,7 +87,7 @@ public:
         }
         //Debug_Info_Music("~LibVlc_Music: DONE");
     };
-
+    void Set_Music_Class(MUSIC_CLASS* p_in_music_class) { p_music_class = p_in_music_class; };
     bool Update_Tune();
     bool Update_Volume();
     void Pause(bool pause) {
