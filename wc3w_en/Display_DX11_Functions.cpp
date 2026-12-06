@@ -850,7 +850,7 @@ DrawSurface* Get_Cockpit_HD_BG_Surface() {
     
     //fixes cockpit display if a new mission starts in space and resets to the default camera view but doesn't set *p_wc3_view_cockpit_or_hud. 
     if (p_wc3_camera_01->view_type == SPACE_VIEW_TYPE::Cockpit && *p_wc3_view_cockpit_or_hud != SPACE_VIEW_TYPE::Cockpit) {
-        Debug_Info("Get_Cockpit_HD_BG_Surface: Reset Cockpit View:%d", p_wc3_camera_01->view_type);
+        //Debug_Info("Get_Cockpit_HD_BG_Surface: Reset Cockpit View:%d", p_wc3_camera_01->view_type);
         *p_wc3_view_cockpit_or_hud = p_wc3_camera_01->view_type;
     }
 
