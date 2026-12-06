@@ -267,6 +267,10 @@ char* p_wc3_cmd_mission_name = nullptr;
 
 BOOL(*wc3_exit_game)(BOOL exit_code) = nullptr;
 
+void* p_wc3_hud_damage_distortion_class = nullptr;
+void(__thiscall* wc3_destroy_hud_damage_distortion_buffers)(void* this_class) = nullptr;
+void(__thiscall* wc3_create_hud_damage_distortion_buffers)(void* this_class, DWORD width, DWORD num) = nullptr;
+void(__thiscall* wc3_draw_hud_damage_distortion)(void* this_class, LONG x, LONG y) = nullptr;
 //_______________
 void WC3W_Setup() {
 
@@ -518,4 +522,9 @@ void WC3W_Setup() {
     p_wc3_cmd_mission_name = (char*)0x49F720;
 
     wc3_exit_game = (BOOL(*)(BOOL))0x490EF0;
+
+    p_wc3_hud_damage_distortion_class = (void*)0x4AB2D8;
+    wc3_destroy_hud_damage_distortion_buffers = (void(__thiscall*)(void*))0x4196F0;
+    wc3_create_hud_damage_distortion_buffers = (void(__thiscall*)(void*, DWORD, DWORD))0x4196A0;
+    wc3_draw_hud_damage_distortion = (void(__thiscall*)(void*, LONG, LONG))0x4198E0;
 }

@@ -378,6 +378,8 @@ extern DWORD* p_wc3_space_frame_time;
 
 extern char* p_wc3_cmd_mission_name;
 
+extern void* p_wc3_hud_damage_distortion_class;
+
 extern void(__thiscall* wc3_draw_hud_targeting_elements)(void*);
 extern void(__thiscall* wc3_draw_hud_view_text)(void*);
 
@@ -455,3 +457,8 @@ extern BOOL(*wc3_save_game)(DWORD save_num, const char* title);
 extern BOOL(*wc3_delete_file)(const char* file_path);
 
 extern BOOL(*wc3_exit_game)(BOOL exit_code);
+
+extern void(__thiscall* wc3_destroy_hud_damage_distortion_buffers)(void* this_class);
+extern void(__thiscall* wc3_create_hud_damage_distortion_buffers)(void* this_class, DWORD width, DWORD num);
+extern void(__thiscall* wc3_draw_hud_damage_distortion)(void* this_class, LONG x, LONG y);
+

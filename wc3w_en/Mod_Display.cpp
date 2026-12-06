@@ -402,6 +402,14 @@ static void Window_Resized() {
         GetWindowPlacement(*p_wc3_hWinMain, &winPlace);
         ConfigWriteWinData(L"MAIN", L"WIN_DATA", &winPlace);
     }
+
+    //destroy hud damage buffers so they can be resized.
+    if (((DWORD*)p_wc3_hud_damage_distortion_class)[7] * 0x100) {//check creation flag.
+        DWORD* dclass = (DWORD*)p_wc3_hud_damage_distortion_class;
+        //Debug_Info("DESTROY_Distortion_Buffers: 00:%X, 04:%X, 08:%X, 0C:%X, 10:%X, 14:%X, 18:%X, 1C:%X", dclass[0], dclass[1], dclass[2], dclass[3], dclass[4], dclass[5], dclass[6], dclass[7]);
+        wc3_destroy_hud_damage_distortion_buffers(p_wc3_hud_damage_distortion_class);
+    }
+
 }
 
 
@@ -2036,6 +2044,92 @@ static BOOL PreFlight_Screen_Delay_Last(DRAW_BUFFER_MAIN* p_draw_buff, LONG left
 void* p_preflight_screen_last = &PreFlight_Screen_Delay_Last;
 
 
+//______________________________________________________________________
+static void Draw_Hud_Damage_Distortion(void* this_class, LONG x, LONG y) {
+
+    //Debug_Info("Draw_Hud_Damage_Distortion: x:%d, y:%d, ", x, y);
+    float x_unit = 1.0f;
+    float y_unit = 1.0f;
+    float x_off = 0;
+    float y_off = 0;
+    surface_space2D->GetPosition(&x_off, &y_off);
+    surface_space2D->GetScaledPixelDimensions(&x_unit, &y_unit);
+
+    if (is_space_scaled) {
+        float space_scale_x = (float)spaceWidth / clientWidth;
+        float space_scale_y = (float)spaceHeight / clientHeight;
+        x_off *= space_scale_x;
+        y_off *= space_scale_y;
+        x_unit *= space_scale_x;
+        y_unit *= space_scale_y;
+    }
+    x = (LONG)(x * x_unit + x_off);
+    y = (LONG)(y * y_unit + y_off);
+
+    bool was_2d = false;
+    if ((**pp_wc3_db_game).buff == pbuffer_space_2D) {
+        was_2d = true;
+        Set_Space_3D_Surface_Rect();
+    }
+
+    wc3_draw_hud_damage_distortion(this_class, x, y);
+
+    if (was_2d)
+        Set_Space_2D_Surface_Rect();
+}
+
+
+//____________________________________________________________
+static void __declspec(naked) draw_hud_damage_distortion(void) {
+
+    __asm {
+        push[esp + 8]
+        push[esp + 8]
+        push ecx
+        call Draw_Hud_Damage_Distortion
+        add esp, 0xC
+
+        ret 0x8
+    }
+}
+
+
+//________________________________________________________________________________________
+static void Create_Hud_Damage_Distortion_Buffers(void* this_class, DWORD width, DWORD num) {
+
+    float x_unit = 1.0f;
+    float y_unit = 1.0f;
+    surface_space2D->GetScaledPixelDimensions(&x_unit, &y_unit);
+
+    if (is_space_scaled) {
+        float space_scale_x = (float)spaceWidth / clientWidth;
+        float space_scale_y = (float)spaceHeight / clientHeight;
+        x_unit *= space_scale_x;
+        y_unit *= space_scale_y;
+    }
+    width = (DWORD)(width * x_unit);
+
+    //DWORD* dclass = (DWORD*)this_class;
+    //Debug_Info("Create_Distortion_Buffers: 00:%X, 04:%X, 08:%X, 0C:%X, 10:%X, 14:%X, 18:%X, 1C:%X", dclass[0], dclass[1], dclass[2], dclass[3], dclass[4], dclass[5], dclass[6], dclass[7]);
+    wc3_create_hud_damage_distortion_buffers(this_class, width, num);
+}
+
+
+//______________________________________________________________________
+static void __declspec(naked) create_hud_damage_distortion_buffers(void) {
+
+    __asm {
+        push[esp + 8]
+        push[esp + 8]
+        push ecx
+        call Create_Hud_Damage_Distortion_Buffers
+        add esp, 0xC
+
+        ret 0x8
+    }
+}
+
+
 //___________________________
 void Modifications_Display() {
 
@@ -2391,6 +2485,10 @@ void Modifications_Display() {
     //"Downloading Navigation System Data"
     MemWrite32(0x4205D9, 0x49F9BC, (DWORD)&p_preflight_screen_last);
     //--------------------------------------------------------------------
+
+    //Restored glass warping effect around HUD damaged glass.
+    FuncReplace32(0x421821, 0xFFFF7E7B, (DWORD)&create_hud_damage_distortion_buffers);
+    FuncReplace32(0x421839, 0xFFFF80A3, (DWORD)&draw_hud_damage_distortion);
 }
 
 
