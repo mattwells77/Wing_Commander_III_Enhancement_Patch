@@ -293,7 +293,7 @@ void MOUSE::Update_Wheel_Vertical(WPARAM wParam) {
 	Setup();
 
 	short zDelta = GET_WHEEL_DELTA_WPARAM(wParam);
-	Debug_Info_Joy("Update_Wheel_Vertical: %d", zDelta);
+	//Debug_Info_Joy("Update_Wheel_Vertical: %d", zDelta);
 
 	float fzDelta = (float)zDelta / 120 * 60;
 
@@ -312,7 +312,7 @@ void MOUSE::Update_Wheel_Horizontal(WPARAM wParam) {
 	Setup();
 
 	short zDelta = GET_WHEEL_DELTA_WPARAM(wParam);
-	Debug_Info_Joy("Update_Wheel_Horizontal: %d", zDelta);
+	//Debug_Info_Joy("Update_Wheel_Horizontal: %d", zDelta);
 
 	float fzDelta = (float)zDelta / 120 * 60;
 
