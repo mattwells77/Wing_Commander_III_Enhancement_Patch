@@ -21,6 +21,8 @@ OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
 #include "pch.h"
+
+#include "Display_DX11.h"
 #include "modifications.h"
 #include "memwrite.h"
 #include "configTools.h"
@@ -792,54 +794,277 @@ static void __declspec(naked) set_virtual_alloc_mem_size(void) {
 }
 
 
-//_________________________________________________
-static LONG Num_Watchers_Overide(LONG num_watchers) {
+//_______________________________________
+static BOOL Are_World_Overrides_Enabled() {
 
-    static int num_watchers_overide = 500;
+    static BOOL enabled = FALSE;
     static bool run_once = false;
     if (!run_once) {
-        num_watchers_overide = ConfigReadInt(L"MAIN", L"NUM_WATCHERS_OVERIDE", CONFIG_MAIN_NUM_WATCHERS_OVERIDE);
-        if (num_watchers_overide < 500)
-            num_watchers_overide = 500;
-
-        run_once = true;
-        Debug_Info("Max Number Of Watches Overide Value: %d", num_watchers_overide);
+        if (ConfigReadInt(L"WORLD_OVERRIDES", L"ENABLED", CONFIG_WORLD_OVERRIDES_ENABLED))
+            enabled = TRUE;
     }
-
-    if (num_watchers < num_watchers_overide) {
-        num_watchers = num_watchers_overide;
-        Debug_Info("Max Number Of Watches Set At: %d", num_watchers);
-    }
-    return num_watchers;
+    return enabled;
 }
 
 
 //______________________________________________________
-static void __declspec(naked) num_watchers_overide(void) {
+static DWORD Read_Dword_World_Group_Mem_Size(void* file) {
+
+    static DWORD mem_size_override = ConfigReadInt(L"WORLD_OVERRIDES", L"GROUP_MEM_SIZE", CONFIG_WORLD_OVERRIDES_GROUP_MEM_SIZE);
+
+    DWORD buff = 0;
+    size_t size = wc3_file_read(file, (BYTE*)&buff, 4);
+
+    if (Are_World_Overrides_Enabled() && buff < mem_size_override)
+        buff = mem_size_override;
+
+    Debug_Info("Read_Dword_World_Group_Mem_Size: %d", buff);
+    return buff;
+}
+
+
+//_________________________________________________________________
+static void __declspec(naked) read_dword_world_group_mem_size(void) {
 
     __asm {
-        push edx
         push ebx
-        push ecx
+        push esi
         push edi
+
+        push ecx
+        call Read_Dword_World_Group_Mem_Size
+        add esp, 0x4
+
+        pop edi
+        pop esi
+        pop ebx
+        ret
+    }
+}
+
+
+//___________________________________________________
+static WORD Read_Word_World_Num_Verticies(void* file) {
+
+    static WORD num_verticies_override = ConfigReadInt(L"WORLD_OVERRIDES", L"NUM_VERTICIES", CONFIG_WORLD_OVERRIDES_NUM_VERTICIES);
+
+    WORD buff = 0;
+    size_t size = wc3_file_read(file, (BYTE*)&buff, 2);
+
+    if (Are_World_Overrides_Enabled() && buff < num_verticies_override)
+        buff = num_verticies_override;
+
+    Debug_Info("Read_Word_World_Num_Verticies: %d", buff);
+    return buff;
+}
+
+
+//_______________________________________________________________
+static void __declspec(naked) read_word_world_num_verticies(void) {
+
+    __asm {
+        push ebx
+        push esi
+        push edi
+
+        push ecx
+        call Read_Word_World_Num_Verticies
+        add esp, 0x4
+
+        pop edi
+        pop esi
+        pop ebx
+        ret
+    }
+}
+
+
+//________________________________________________
+static WORD Read_Word_World_Num_Groups(void* file) {
+
+    static WORD num_groups_override = ConfigReadInt(L"WORLD_OVERRIDES", L"NUM_GROUPS", CONFIG_WORLD_OVERRIDES_NUM_GROUPS);
+
+    WORD buff = 0;
+    size_t size = wc3_file_read(file, (BYTE*)&buff, 2);
+
+    if (Are_World_Overrides_Enabled() && buff < num_groups_override)
+        buff = num_groups_override;
+
+    Debug_Info("Read_Word_World_Num_Groups: %d", buff);
+    return buff;
+}
+
+
+//____________________________________________________________
+static void __declspec(naked) read_word_world_num_groups(void) {
+
+    __asm {
+
+        push ebx
+        push esi
+        push edi
+
+        push ecx
+        call Read_Word_World_Num_Groups
+        add esp, 0x4
+
+        pop edi
+        pop esi
+        pop ebx
+        ret
+    }
+}
+
+
+//______________________________________________________
+static DWORD Read_Dword_World_World_Mem_Size(void* file) {
+
+    static DWORD mem_size_override = ConfigReadInt(L"WORLD_OVERRIDES", L"WORLD_MEM_SIZE", CONFIG_WORLD_OVERRIDES_WORLD_MEM_SIZE);
+
+    DWORD buff = 0;
+    size_t size = wc3_file_read(file, (BYTE*)&buff, 4);
+
+    if (Are_World_Overrides_Enabled() && buff < mem_size_override)
+        buff = mem_size_override;
+
+    Debug_Info("Read_Dword_World_World_Mem_Size: %d", buff);
+    return buff;
+}
+
+
+//_________________________________________________________________
+static void __declspec(naked) read_dword_world_world_mem_size(void) {
+
+    __asm {
+
+        push ebx
+        push esi
+        push edi
+
+        push ecx
+        call Read_Dword_World_World_Mem_Size
+        add esp, 0x4
+
+        pop edi
+        pop esi
+        pop ebx
+        ret
+    }
+}
+
+
+//___________________________________________________
+static WORD Read_Word_World_Num_Watchers(void* file) {
+
+    static WORD num_watchers = ConfigReadInt(L"WORLD_OVERRIDES", L"NUM_WATCHERS", CONFIG_WORLD_OVERRIDES_NUM_WATCHERS);
+
+    WORD buff = 0;
+    size_t size = wc3_file_read(file, (BYTE*)&buff, 2);
+
+    if (Are_World_Overrides_Enabled() && buff < num_watchers)
+        buff = num_watchers;
+
+    Debug_Info("Read_Word_World_Num_Watchers: %d", buff);
+    return buff;
+}
+
+
+//_______________________________________________________________
+static void __declspec(naked) read_word_world_num_watchers(void) {
+
+    __asm {
+        push ebx
+        push esi
+        push edi
+
+        push ecx
+        call Read_Word_World_Num_Watchers
+        add esp, 0x4
+
+        pop edi
+        pop esi
+        pop ebx
+        ret
+    }
+}
+
+
+//_____________________________________________________________
+static DWORD Read_Dword_World_Num_Asteroids_Visible(void* file) {
+
+    static DWORD num_astroids_override = ConfigReadInt(L"WORLD_OVERRIDES", L"NUM_ASTEROIDS_VISIBLE", CONFIG_WORLD_OVERRIDES_NUM_ASTEROIDS_VISIBLE);
+
+    DWORD buff = 0;
+    size_t size = wc3_file_read(file, (BYTE*)&buff, 4);
+
+    if (Are_World_Overrides_Enabled() && buff < num_astroids_override)
+        buff = num_astroids_override;
+
+    Debug_Info("Read_Dword_World_Num_Asteroids: %d", buff);
+    return buff;
+}
+
+
+//________________________________________________________________________
+static void __declspec(naked) read_dword_world_num_asteroids_visible(void) {
+
+    __asm {
+
+        push ebx
+        push esi
+        push edi
+
+        push eax
+        push ecx
+        call Read_Dword_World_Num_Asteroids_Visible
+        add esp, 0x8
+
+        pop edi
+        pop esi
+        pop ebx
+        ret
+    }
+}
+
+
+//_________________________________________________________
+static BOOL Check_Asteroid_Clipping(LONG rot_x, LONG rot_y) {
+
+    LONG limit_x = spaceWidth / 3;
+    LONG limit_y = spaceHeight / 3;
+
+    if (rot_x < 0 - limit_x)
+        return FALSE;
+    else if (rot_x > (LONG)spaceWidth + limit_x)
+        return FALSE;
+    if (rot_y < 0 - limit_y)
+        return FALSE;
+    else if (rot_y > (LONG)spaceHeight + limit_y)
+        return FALSE;
+
+    return TRUE;
+}
+
+
+//_________________________________________________________
+static void __declspec(naked) check_asteroid_clipping(void) {
+
+    __asm {
+
+        push ebx
         push esi
         push ebp
 
-        push eax
-        call Num_Watchers_Overide
-        add esp, 0x4
+        push ecx
+        push edi
+        call Check_Asteroid_Clipping
+        add esp, 0x8
 
         pop ebp
         pop esi
-        pop edi
-        pop ecx
         pop ebx
-        pop edx
 
-        //re-insert original code
-        mov dword ptr ds : [ecx + 0x4], eax
-        mov esi, ecx
-
+        test eax, eax
         ret
     }
 }
@@ -1286,9 +1511,41 @@ void Modifications_GeneralFixes() {
     MemWrite8(0x480972, 0xA1, 0xE8);
     FuncWrite32(0x480973, 0x49F6D8, (DWORD)&set_virtual_alloc_mem_size);
 
+    //------------------Overrides limits when loading world-------------------------------------
+
     //Increase the max number of watchers at a nav point. (max number of active ships and turrets)
-    MemWrite8(0x48C9E5, 0x89, 0xE8);
-    FuncWrite32(0x48C9E6, 0xF18B0441, (DWORD)&num_watchers_overide);
+    //MemWrite8(0x48C9E5, 0x89, 0xE8);
+    //FuncWrite32(0x48C9E6, 0xF18B0441, (DWORD)&world_set_num_watchers);
+
+    //0041FB67 | .E8 04430600             CALL DWORD FILE_READ_DWORD(ecx * This file_struct); [wc3w.DWORD FILE_READ_DWORD(ecx * This file_struct)
+    FuncReplace32(0x41FB68, 0x064304, (DWORD)&read_dword_world_group_mem_size);
+
+    //0041FB70 | .E8 DB420600             CALL WORD FILE_READ_WORD(ecx * This file_struct); [wc3w.WORD FILE_READ_WORD(ecx * This file_struct)
+    FuncReplace32(0x41FB71, 0x0642DB, (DWORD)&read_word_world_num_verticies);
+
+    //0041FB7F | .E8 CC420600             CALL WORD FILE_READ_WORD(ecx * This file_struct); [wc3w.WORD FILE_READ_WORD(ecx * This file_struct)
+    FuncReplace32(0x41FB80, 0x0642CC, (DWORD)&read_word_world_num_groups);
+
+    //0041FB8B | .E8 E0420600             CALL DWORD FILE_READ_DWORD(ecx * This file_struct); [wc3w.DWORD FILE_READ_DWORD(ecx * This file_struct)
+    FuncReplace32(0x41FB8C, 0x0642E0, (DWORD)&read_dword_world_world_mem_size);
+
+    //0041FE6D | .E8 DE3F0600             CALL WORD FILE_READ_WORD(ecx * This file_struct); [wc3w.WORD FILE_READ_WORD(ecx * This file_struct)
+    FuncReplace32(0x41FE6E, 0x063FDE, (DWORD)&read_word_world_num_watchers);
+
+    //00457364 | .E8 07CB0200             CALL DWORD FILE_READ_DWORD(ecx * This file_struct); [wc3w.DWORD FILE_READ_DWORD(ecx * This file_struct)
+    FuncReplace32(0x457365, 0x02CB07, (DWORD)&read_dword_world_num_asteroids_visible);
+    //------------------------------------------------------------------------------------------
+
+    //--------------------------Asteroid-Clipping-Limits---------------------
+    
+    //extend x/y limits to prevent them popping in and out at screen edges.
+    MemWrite16(0x457E2B, 0xFF85, 0xE890);
+    FuncWrite32(0x457E2D, 0x00C78E0F, (DWORD)&check_asteroid_clipping);
+    MemWrite16(0x457E31, 0x0000, 0x20EB);//JMP SHORT 00457E53
+    //increase z distance clipping
+    MemWrite8(0x457D9D, 0x08, 0x0A);
+    //-----------------------------------------------------------------------
+
 
     //Update language ref stored in ini.-------------------------
     //update language from loading game.
