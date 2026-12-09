@@ -1526,7 +1526,7 @@ static void __declspec(naked) winproc_movie_message_check(void) {
 static void Check_Optional_Enhancements() {
 
     if (ConfigReadInt(L"MAIN", L"ENABLE_CONTROLLER_ENHANCEMENTS", CONFIG_MAIN_ENABLE_CONTROLLER_ENHANCEMENTS))
-        Modifications_Controller_Enhancements(); //Modifications_Joystick();
+        Modifications_Controller_Enhancements();
     if (ConfigReadInt(L"MAIN", L"ENABLE_MUSIC_ENHANCEMENTS", CONFIG_MAIN_ENABLE_MUSIC_ENHANCEMENTS))
         Modifications_Music();
     if (ConfigReadInt(L"MAIN", L"ENABLE_ESC_KEY_TO_EXIT_GAME", CONFIG_MAIN_ENABLE_ESC_KEY_TO_EXIT_GAME))
@@ -1534,17 +1534,15 @@ static void Check_Optional_Enhancements() {
 
     if (ConfigReadInt(L"SPACE", L"ENABLE_SPACE_COLOUR_CHANGE", CONFIG_SPACE_ENABLE_SPACE_COLOUR_CHANGE))
         Modifications_Space_Background_Colour();
-
     if (ConfigReadInt(L"SPACE", L"ENABLE_REPLAY_LAST_MISSION", CONFIG_SPACE_ENABLE_REPLAY_LAST_MISSION))
         Modifications_Replay_Last_Mission();
+    if (ConfigReadInt(L"SPACE", L"HANGER_BAY_ALWAYS_VISIBLE", CONFIG_SPACE_HANGER_BAY_ALWAYS_VISIBLE))
+        Modifications_Hanger_Bay_Always_Visible();
 
     if (ConfigReadInt(L"DEBUG", L"REPLACE_ALT_X_MSG_WITH_ROOM_SCENE_ID", CONFIG_DEBUG_REPLACE_ALT_X_MSG_WITH_ROOM_SCENE_ID))
         Modifications_Replace_Alt_X_Msg_With_Room_Scene_ID();
-    
     if (ConfigReadInt(L"DEBUG", L"PRINT_RANDOM_CRASH_REPORT", 0))
         Modifications_Random_Crash_Check();
-
-    //Joysticks.Update();
 }
 
 //______________________________________________________
@@ -2127,6 +2125,20 @@ static void __declspec(naked) create_hud_damage_distortion_buffers(void) {
 
         ret 0x8
     }
+}
+
+
+//____________________________________________
+void Modifications_Hanger_Bay_Always_Visible() {
+
+    MemWrite16(0x48A4C1, 0x0C74, 0x9090);
+    MemWrite16(0x48DF31, 0x0C74, 0x9090);
+
+    MemWrite16(0x43F8FD, 0x8D0F, 0xE990);
+    MemWrite32(0x43F8FF, 0x0149, 0x016B);//JMP 0043FA6E
+
+    MemWrite16(0x42BECD, 0x8D0F, 0xE990);
+    MemWrite32(0x42BECF, 0x013F, 0x0161);//JMP 0042C034
 }
 
 
