@@ -365,7 +365,19 @@ static BOOL Update_Config() {
     ConfigWriteInt(L"MAIN", L"VIRTUAL_MEM_SIZE", val);
     //val = ConfigReadInt(L"MAIN", L"NUM_WATCHERS_OVERIDE", CONFIG_MAIN_NUM_WATCHERS_OVERIDE);
     //ConfigWriteInt(L"MAIN", L"NUM_WATCHERS_OVERIDE", val);
-    
+
+    val = ConfigReadInt(L"MAIN", L"WINDOWED", CONFIG_MAIN_WINDOWED);
+    ConfigWriteInt(L"MAIN", L"WINDOWED", val);
+    val = ConfigReadInt(L"MAIN", L"DEAD_ZONE", CONFIG_MAIN_DEAD_ZONE);
+    ConfigWriteInt(L"MAIN", L"DEAD_ZONE", val);
+
+    val = ConfigReadInt(L"MAIN", L"ENABLE_SUBTITLES", CONFIG_MAIN_ENABLE_SUBTITLES);
+    ConfigWriteInt(L"MAIN", L"ENABLE_SUBTITLES", val);
+    val = ConfigReadInt(L"MAIN", L"LANGUAGE_REF", CONFIG_MAIN_LANGUAGE_REF);
+    ConfigWriteInt(L"MAIN", L"LANGUAGE_REF", val);
+
+    val = ConfigReadInt(L"MAIN", L"ENABLE_ESC_KEY_TO_EXIT_GAME", CONFIG_MAIN_ENABLE_ESC_KEY_TO_EXIT_GAME);
+    ConfigWriteInt(L"MAIN", L"ENABLE_ESC_KEY_TO_EXIT_GAME", val);
 
     val = ConfigReadInt(L"WORLD_OVERRIDES", L"ENABLED", CONFIG_WORLD_OVERRIDES_ENABLED);
     ConfigWriteInt(L"WORLD_OVERRIDES", L"ENABLED", val);
@@ -381,20 +393,6 @@ static BOOL Update_Config() {
     ConfigWriteInt(L"WORLD_OVERRIDES", L"NUM_WATCHERS", val);
     val = ConfigReadInt(L"WORLD_OVERRIDES", L"NUM_ASTEROIDS_VISIBLE", CONFIG_WORLD_OVERRIDES_NUM_ASTEROIDS_VISIBLE);
     ConfigWriteInt(L"WORLD_OVERRIDES", L"NUM_ASTEROIDS_VISIBLE", val);
-
-
-    val = ConfigReadInt(L"MAIN", L"WINDOWED", CONFIG_MAIN_WINDOWED);
-    ConfigWriteInt(L"MAIN", L"WINDOWED", val);
-    val = ConfigReadInt(L"MAIN", L"DEAD_ZONE", CONFIG_MAIN_DEAD_ZONE);
-    ConfigWriteInt(L"MAIN", L"DEAD_ZONE", val);
-
-    val = ConfigReadInt(L"MAIN", L"ENABLE_SUBTITLES", CONFIG_MAIN_ENABLE_SUBTITLES);
-    ConfigWriteInt(L"MAIN", L"ENABLE_SUBTITLES", val);
-    val = ConfigReadInt(L"MAIN", L"LANGUAGE_REF", CONFIG_MAIN_LANGUAGE_REF);
-    ConfigWriteInt(L"MAIN", L"LANGUAGE_REF", val);
-
-    val = ConfigReadInt(L"MAIN", L"ENABLE_ESC_KEY_TO_EXIT_GAME", CONFIG_MAIN_ENABLE_ESC_KEY_TO_EXIT_GAME);
-    ConfigWriteInt(L"MAIN", L"ENABLE_ESC_KEY_TO_EXIT_GAME", val);
 
 
     val = ConfigReadInt(L"SPACE", L"COCKPIT_MAINTAIN_ASPECT_RATIO", CONFIG_SPACE_COCKPIT_MAINTAIN_ASPECT_RATIO);

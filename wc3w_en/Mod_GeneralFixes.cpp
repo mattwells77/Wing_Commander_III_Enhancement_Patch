@@ -1513,26 +1513,13 @@ void Modifications_GeneralFixes() {
 
     //------------------Overrides limits when loading world-------------------------------------
 
-    //Increase the max number of watchers at a nav point. (max number of active ships and turrets)
-    //MemWrite8(0x48C9E5, 0x89, 0xE8);
-    //FuncWrite32(0x48C9E6, 0xF18B0441, (DWORD)&world_set_num_watchers);
-
-    //0041FB67 | .E8 04430600             CALL DWORD FILE_READ_DWORD(ecx * This file_struct); [wc3w.DWORD FILE_READ_DWORD(ecx * This file_struct)
     FuncReplace32(0x41FB68, 0x064304, (DWORD)&read_dword_world_group_mem_size);
-
-    //0041FB70 | .E8 DB420600             CALL WORD FILE_READ_WORD(ecx * This file_struct); [wc3w.WORD FILE_READ_WORD(ecx * This file_struct)
     FuncReplace32(0x41FB71, 0x0642DB, (DWORD)&read_word_world_num_verticies);
-
-    //0041FB7F | .E8 CC420600             CALL WORD FILE_READ_WORD(ecx * This file_struct); [wc3w.WORD FILE_READ_WORD(ecx * This file_struct)
     FuncReplace32(0x41FB80, 0x0642CC, (DWORD)&read_word_world_num_groups);
-
-    //0041FB8B | .E8 E0420600             CALL DWORD FILE_READ_DWORD(ecx * This file_struct); [wc3w.DWORD FILE_READ_DWORD(ecx * This file_struct)
     FuncReplace32(0x41FB8C, 0x0642E0, (DWORD)&read_dword_world_world_mem_size);
-
-    //0041FE6D | .E8 DE3F0600             CALL WORD FILE_READ_WORD(ecx * This file_struct); [wc3w.WORD FILE_READ_WORD(ecx * This file_struct)
+    //Increase the max number of watchers at a nav point. (max number of active ships and turrets)
     FuncReplace32(0x41FE6E, 0x063FDE, (DWORD)&read_word_world_num_watchers);
 
-    //00457364 | .E8 07CB0200             CALL DWORD FILE_READ_DWORD(ecx * This file_struct); [wc3w.DWORD FILE_READ_DWORD(ecx * This file_struct)
     FuncReplace32(0x457365, 0x02CB07, (DWORD)&read_dword_world_num_asteroids_visible);
     //------------------------------------------------------------------------------------------
 
