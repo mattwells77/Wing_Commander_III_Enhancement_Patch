@@ -106,6 +106,7 @@ LONG* p_wc3_music_volume_current = nullptr;
 
 BYTE* p_wc3_is_sound_enabled = nullptr;
 void* p_wc3_audio_class = nullptr;
+void* p_wc3_audio_sample_class = nullptr;
 
 bool* p_wc3_movie_no_interlace = nullptr;
 
@@ -271,6 +272,14 @@ void* p_wc3_hud_damage_distortion_class = nullptr;
 void(__thiscall* wc3_destroy_hud_damage_distortion_buffers)(void* this_class) = nullptr;
 void(__thiscall* wc3_create_hud_damage_distortion_buffers)(void* this_class, DWORD width, DWORD num) = nullptr;
 void(__thiscall* wc3_draw_hud_damage_distortion)(void* this_class, LONG x, LONG y) = nullptr;
+
+void(*wc3_change_cd)(LONG num) = nullptr;
+
+BOOL(__thiscall* wc3_file_go_to_chunk_data)(void* file_handle, DWORD chunk_fourCC, DWORD flags) = nullptr;
+void(__thiscall* wc3_load_audio_samples)(void* audio_this, const char* iff_name, DWORD unk) = nullptr;
+BYTE* (__thiscall* wc3_get_managed_mem)(BYTE** pp_man_mem) = nullptr;
+
+
 //_______________
 void WC3W_Setup() {
 
@@ -444,6 +453,7 @@ void WC3W_Setup() {
     p_wc3_music_volume_current = (LONG*)0x4A3A8C;
     p_wc3_is_sound_enabled = (BYTE*)0x4A3A48;
     p_wc3_audio_class = (void*)0x4A9580;
+    p_wc3_audio_sample_class = (void*)0x4A9578;
 
     p_wc3_inflight_audio_ref = (DWORD*)0x4A3354;
     p_wc3_inflight_audio_unk01 = (BYTE*)0x4A3338;
@@ -527,4 +537,11 @@ void WC3W_Setup() {
     wc3_destroy_hud_damage_distortion_buffers = (void(__thiscall*)(void*))0x4196F0;
     wc3_create_hud_damage_distortion_buffers = (void(__thiscall*)(void*, DWORD, DWORD))0x4196A0;
     wc3_draw_hud_damage_distortion = (void(__thiscall*)(void*, LONG, LONG))0x4198E0;
+
+    wc3_change_cd = (void(*)(LONG))0x4042D0;
+
+    wc3_file_go_to_chunk_data = (BOOL(__thiscall*)(void*, DWORD, DWORD))0x483830;
+
+    wc3_load_audio_samples = (void(__thiscall*)(void*, const char*, DWORD))0x438980;
+    wc3_get_managed_mem = (BYTE * (__thiscall*)(BYTE**))0x4847E0;
 }

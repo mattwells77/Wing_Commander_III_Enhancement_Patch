@@ -222,6 +222,17 @@ struct CAMERA_CLASS_01 {
     //WORD unk05;//0x10
 };
 
+
+struct SAMPLE_STRUCT {
+    DWORD size;
+    DWORD id;
+    BYTE* man_mem_buff;
+    DWORD unk_0x0C;
+    DWORD unk_0x10;
+    BYTE* buff;
+};
+
+
 void WC3W_Setup();
 
 extern DWORD* p_wc3_virtual_alloc_mem_size;
@@ -317,6 +328,7 @@ extern LONG* p_wc3_music_volume_current;
 
 extern BYTE* p_wc3_is_sound_enabled;
 extern void* p_wc3_audio_class;
+extern void* p_wc3_audio_sample_class;
 
 extern bool* p_wc3_movie_no_interlace;
 
@@ -462,3 +474,8 @@ extern void(__thiscall* wc3_destroy_hud_damage_distortion_buffers)(void* this_cl
 extern void(__thiscall* wc3_create_hud_damage_distortion_buffers)(void* this_class, DWORD width, DWORD num);
 extern void(__thiscall* wc3_draw_hud_damage_distortion)(void* this_class, LONG x, LONG y);
 
+extern void(*wc3_change_cd)(LONG num);
+
+extern BOOL(__thiscall* wc3_file_go_to_chunk_data)(void* file_handle, DWORD chunk_fourCC, DWORD flags);
+extern void(__thiscall* wc3_load_audio_samples)(void* audio_this, const char* iff_name, DWORD unk);
+extern BYTE* (__thiscall* wc3_get_managed_mem)(BYTE** pp_man_mem);
