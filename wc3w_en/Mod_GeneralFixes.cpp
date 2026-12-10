@@ -887,7 +887,8 @@ static WORD Read_Word_World_Num_Groups(void* file) {
     WORD buff = 0;
     size_t size = wc3_file_read(file, (BYTE*)&buff, 2);
 
-    if (Are_World_Overrides_Enabled() && buff < num_groups_override)
+    //num groups must be 1 for planet mission to prevent buildings getting drawn behind planet surface.
+    if (buff != 1 && Are_World_Overrides_Enabled() && buff < num_groups_override)
         buff = num_groups_override;
 
     Debug_Info("Read_Word_World_Num_Groups: %d", buff);
