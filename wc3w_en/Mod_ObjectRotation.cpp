@@ -435,10 +435,16 @@ static void Update_Asteroid_Rotation(LONG i_obj_matrix[3][3], LONG* p_p_axis, LO
     //This will make asteroids spin faster at higher FPS but will look smoother. 
     if (p_axis > 0 && p_axis < 35)
         p_axis = 35;
+    else if (p_axis < 0 && p_axis > -35)
+        p_axis = -35;
     if (y_axis > 0 && y_axis < 35)
         y_axis = 35;
+    else if (y_axis < 0 && y_axis > -35)
+        y_axis = -35;
     if (r_axis > 0 && r_axis < 35)
         r_axis = 35;
+    else if (r_axis < 0 && r_axis > -35)
+        r_axis = -35;
 
     Update_General_Rotation(i_obj_matrix, &p_axis, &r_axis, &y_axis);
 }
@@ -733,13 +739,10 @@ static void __declspec(naked) update_movement_time_24_fps(void) {
 }
 
 
-//__________________________________________________________________
-static void __declspec(naked) update_object_movement_at_24_fps(void) {
-
-    __asm {
-        mov eax, space_frame_time_24_fps
-        ret
-    }
+//______________________________________________________________
+static LONG MULTI_ARG1_BY_TIMING24_DIV_256(LONG arg1, LONG arg2) {
+    LONGLONG val = (LONGLONG)arg1 * space_frame_time_24_fps;
+    return LONG(val >> 8);
 }
 
 
@@ -852,12 +855,12 @@ void Modifications_ObjectRotation() {
     //set 24 Hz timer to regulate ship movement.
     MemWrite8(0x41F7ED, 0xA3, 0xE8);
     FuncWrite32(0x41F7EE, 0x4AB280, (DWORD)&update_movement_time_24_fps);
-    //regular ship rotation/motion time.
-    //MemWrite8(0x427313, 0xA1, 0xE8);
-    //FuncWrite32(0x427314, 0x4AB280, (DWORD)&update_object_movement_at_24_fps);
-    //cap ships rotation/motion time.
-    MemWrite8(0x4599D3, 0xA1, 0xE8);
-    FuncWrite32(0x4599D4, 0x4AB280, (DWORD)&update_object_movement_at_24_fps);
+
+    //cap ships rotation time.
+    FuncReplace32(0x459A3B, 0x015090, (DWORD)&MULTI_ARG1_BY_TIMING24_DIV_256);
+    FuncReplace32(0x459A98, 0x015033, (DWORD)&MULTI_ARG1_BY_TIMING24_DIV_256);
+    FuncReplace32(0x459AFC, 0x014FCF, (DWORD)&MULTI_ARG1_BY_TIMING24_DIV_256);
+    
     //----------------------------------------------------------------------------------------------------------------------
 
 
